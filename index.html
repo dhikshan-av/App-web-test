@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Paisynex — India's Student-First Smart Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cabinet+Grotesk:wght@300;400;500;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+:root{
+  --ink:#05070D;--ink2:#090C17;
+  --card:#101624;--card2:#151D30;--card3:#1A2540;
+  --b1:#182238;--b2:#1F2E4A;
+  --g:#00F07B;--gd:#00F07B12;--gm:#00F07B35;
+  --blue:#4F8EFF;--bd:#4F8EFF12;
+  --violet:#C084FC;--vd:#C084FC12;
+  --amber:#FF9A3C;--ad:#FF9A3C12;
+  --red:#FF4D6A;
+  --t:#EDF3FF;--t2:#5A7494;--t3:#293848;
+  --fh:'Bebas Neue',sans-serif;
+  --fb:'Cabinet Grotesk',sans-serif;
+  --fi:'Instrument Serif',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--t);font-family:var(--fb);overflow-x:hidden;cursor:none}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+
+/* CURSOR */
+#cur{position:fixed;width:9px;height:9px;background:var(--g);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference;transition:width .15s,height .15s}
+#cur-r{position:fixed;width:36px;height:36px;border:1px solid rgba(0,240,123,.38);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left .07s linear,top .07s linear,width .2s,height .2s}
+.hoverable:hover~#cur,button:hover~#cur{width:18px;height:18px}
+
+/* NOISE */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.038'/%3E%3C/svg%3E");pointer-events:none;z-index:1;opacity:.5}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:20px 0;transition:all .35s;border-bottom:.5px solid transparent}
+nav.sc{background:rgba(5,7,13,.96);backdrop-filter:blur(28px);padding:13px 0;border-color:var(--b1)}
+.ni{max-width:1280px;margin:0 auto;padding:0 40px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.lm{width:38px;height:38px;border-radius:11px;background:var(--g);display:flex;align-items:center;justify-content:center}
+.lm i{font-size:19px;color:var(--ink)}
+.ln{font-family:var(--fh);font-size:24px;color:var(--t);letter-spacing:2px}
+.nul{display:flex;gap:32px;list-style:none}
+.nul a{color:var(--t2);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s;letter-spacing:.3px}
+.nul a:hover{color:var(--g)}
+.cs-pill{display:inline-flex;align-items:center;gap:8px;background:var(--ad);border:.5px solid rgba(255,154,60,.3);border-radius:20px;padding:8px 17px;font-size:13px;color:var(--amber);font-weight:600}
+.bdot{width:7px;height:7px;border-radius:50%;background:var(--amber);flex-shrink:0;animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.1}}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:0 40px}
+.hbg{position:absolute;inset:0;z-index:0}
+.orb{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none;animation:ofloat ease-in-out infinite}
+.o1{width:900px;height:900px;background:radial-gradient(ellipse,#00F07B0B,transparent 70%);top:-30%;left:-20%;animation-duration:22s}
+.o2{width:650px;height:650px;background:radial-gradient(ellipse,#4F8EFF0A,transparent 70%);bottom:-20%;right:-15%;animation-duration:28s;animation-delay:-12s}
+.o3{width:500px;height:500px;background:radial-gradient(ellipse,#C084FC07,transparent 70%);top:30%;right:20%;animation-duration:18s;animation-delay:-6s}
+@keyframes ofloat{0%,100%{transform:translate(0,0)}33%{transform:translate(45px,-55px)}66%{transform:translate(-28px,38px)}}
+.hgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse 75% 75% at 50% 40%,black,transparent)}
+.ticker-wrap{position:absolute;bottom:0;left:0;right:0;border-top:.5px solid var(--b1);overflow:hidden;z-index:2}
+.ticker{display:flex;animation:ticker 30s linear infinite;white-space:nowrap}
+.ti{font-family:var(--fh);font-size:11px;letter-spacing:3.5px;color:var(--t3);padding:9px 52px;border-right:.5px solid var(--b1)}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+.hin{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 400px;gap:80px;align-items:center;position:relative;z-index:3;width:100%;padding:96px 0 80px}
+.hey{display:flex;align-items:center;gap:10px;margin-bottom:20px;animation:up .7s ease both}
+.hline{width:36px;height:1px;background:var(--g)}
+.het{font-size:11px;font-weight:700;color:var(--g);letter-spacing:2.5px}
+.hh1{font-family:var(--fh);font-size:clamp(74px,9.5vw,140px);line-height:.92;letter-spacing:2px;animation:up .7s .1s ease both}
+.hh1 .gw{color:var(--g)}
+.hh1 .iw{font-family:var(--fi);font-style:italic;color:var(--t2);letter-spacing:0;font-size:.8em}
+.hsub{font-size:clamp(15px,1.8vw,18px);color:var(--t2);line-height:1.75;margin:26px 0 36px;max-width:460px;font-weight:300;animation:up .7s .2s ease both}
+.hsub strong{color:var(--t);font-weight:600}
+.hbtns{display:flex;gap:12px;flex-wrap:wrap;animation:up .7s .3s ease both}
+.bg{display:inline-flex;align-items:center;gap:8px;background:var(--g);color:var(--ink);border-radius:12px;padding:14px 28px;font-size:15px;font-weight:800;font-family:var(--fb);cursor:none;border:none;transition:all .22s;letter-spacing:.3px}
+.bg:hover{background:#00FF8B;transform:translateY(-2px);box-shadow:0 14px 44px var(--gm)}
+.bo{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.03);color:var(--t2);border-radius:12px;padding:14px 24px;font-size:15px;font-weight:500;font-family:var(--fb);cursor:none;border:.5px solid var(--b2);transition:all .22s}
+.bo:hover{border-color:var(--t3);color:var(--t)}
+.bg i,.bo i{font-size:17px}
+.hmeta{display:flex;gap:22px;margin-top:34px;flex-wrap:wrap;animation:up .7s .4s ease both}
+.hm{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--t3);font-weight:500}
+.hm i{font-size:15px;color:var(--g)}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+/* PHONE */
+.pwrap{animation:up .9s .25s ease both;position:relative}
+.pglow{position:absolute;inset:-60px;background:radial-gradient(ellipse,#00F07B0F,transparent 65%);pointer-events:none}
+.pf{background:var(--card);border-radius:44px;border:1.5px solid var(--b2);padding:11px;box-shadow:0 60px 150px rgba(0,0,0,.82),0 0 0 1px rgba(0,240,123,.055),inset 0 1px 0 rgba(255,255,255,.04);position:relative;z-index:1;width:285px;margin:0 auto}
+.pf::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:85px;height:6px;background:var(--b2);border-radius:0 0 7px 7px;z-index:5}
+.ps{background:var(--ink);border-radius:34px;overflow:hidden}
+.psb{display:flex;justify-content:space-between;padding:11px 15px 3px;font-size:10px;color:var(--t3)}
+.pb{padding:11px}
+.phc{background:linear-gradient(145deg,#0C1E3C,#142A50);border-radius:14px;border:.5px solid var(--b2);padding:14px;margin-bottom:9px;position:relative;overflow:hidden}
+.phc::before{content:'';position:absolute;top:-30px;right:-30px;width:110px;height:110px;background:radial-gradient(ellipse,#00F07B0E,transparent 70%)}
+.plb{font-size:9px;color:var(--t2);letter-spacing:.5px;margin-bottom:3px}
+.pamt{font-family:var(--fh);font-size:32px;color:var(--t);letter-spacing:1px;line-height:1}
+.ppill{display:inline-flex;align-items:center;gap:3px;background:var(--gd);border:.5px solid var(--gm);border-radius:9px;padding:2px 8px;font-size:8px;font-weight:700;color:var(--g);margin-top:6px}
+.psafe{display:inline-flex;align-items:center;gap:4px;background:var(--gd);border:.5px solid var(--gm);border-radius:20px;padding:4px 9px;font-size:9px;color:var(--g);margin-top:7px;font-weight:600}
+.pstats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.pstat{background:var(--card2);border-radius:9px;border:.5px solid var(--b1);padding:8px}
+.psl{font-size:8px;color:var(--t2);margin-bottom:2px;letter-spacing:.4px}
+.psv{font-family:var(--fh);font-size:17px;color:var(--t);letter-spacing:.5px}
+.plist{background:var(--card2);border-radius:9px;border:.5px solid var(--b1);padding:8px}
+.pe{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:.5px solid var(--b1)}
+.pe:last-child{border-bottom:none}
+.peico{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.peico i{font-size:11px}
+.pen{flex:1;font-size:10px;color:var(--t);font-weight:500}
+.pea{font-size:10px;font-weight:700;color:var(--red)}
+.pnav{display:flex;background:var(--ink2);border-top:.5px solid var(--b1);padding:7px 3px 11px}
+.pnb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pnb i{font-size:17px;color:var(--t3)}
+.pnb span{font-size:8px;color:var(--t3);font-weight:600}
+.pnb.on i,.pnb.on span{color:var(--g)}
+
+/* STRIP */
+.strip{padding:0;overflow:hidden;background:var(--ink2);border-top:.5px solid var(--b1);border-bottom:.5px solid var(--b1)}
+.strip-track{display:flex;animation:ticker 24s linear infinite;white-space:nowrap}
+.strip-i{display:inline-flex;align-items:center;gap:8px;padding:16px 44px;border-right:.5px solid var(--b1);font-size:13px;color:var(--t3);font-weight:500}
+.strip-i i{font-size:15px;color:var(--t3)}
+.strip-i.hi{color:var(--g)}
+.strip-i.hi i{color:var(--g)}
+
+/* SECTIONS */
+section{padding:110px 40px;position:relative;z-index:2}
+.si{max-width:1280px;margin:0 auto}
+
+/* EYEBROW */
+.ey{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.el{width:32px;height:1px;background:var(--g)}
+.et{font-size:11px;font-weight:700;color:var(--g);letter-spacing:2.5px}
+
+/* FEATURE ROWS */
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center;margin-bottom:120px}
+.frow:last-child{margin-bottom:0}
+.frow.rev{direction:rtl}
+.frow.rev>*{direction:ltr}
+.fnum{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:1.5px;margin-bottom:16px}
+.fh{font-family:var(--fh);font-size:clamp(46px,5vw,72px);line-height:.93;letter-spacing:2px;margin-bottom:14px;color:var(--t)}
+.fh .gc{color:var(--g)}
+.fh .bc{color:var(--blue)}
+.fh .vc{color:var(--violet)}
+.fp{font-size:16px;color:var(--t2);line-height:1.78;font-weight:300;max-width:460px;margin-bottom:26px}
+.ftags{display:flex;gap:7px;flex-wrap:wrap}
+.ftag{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:.5px solid var(--b1);border-radius:20px;padding:6px 13px;font-size:12px;color:var(--t2);font-weight:500;transition:all .2s}
+.ftag:hover{border-color:var(--g);color:var(--g);background:var(--gd)}
+.ftag i{font-size:13px}
+
+/* VISUAL CARDS */
+.vcard{background:var(--card);border-radius:22px;border:.5px solid var(--b2);padding:26px;position:relative;overflow:hidden;box-shadow:0 28px 80px rgba(0,0,0,.42)}
+.vcard::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent)}
+.vacc{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none}
+
+/* AI card contents */
+.ai-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ai-ico{width:34px;height:34px;border-radius:9px;background:var(--vd);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ai-ico i{font-size:17px;color:var(--violet)}
+.ai-tt{font-size:14px;font-weight:700;color:var(--t)}
+.ai-badge{margin-left:auto;background:var(--vd);color:var(--violet);font-size:10px;padding:2px 8px;border-radius:9px;font-weight:700}
+.ai-msg{font-size:13px;color:var(--t2);line-height:1.6;padding:12px;background:var(--ink2);border-radius:10px;border:.5px solid var(--b1);margin-bottom:14px}
+.ai-msg b{color:var(--g)}
+.health-sc{text-align:center;padding:14px 0 10px}
+.hn{font-family:var(--fh);font-size:80px;color:var(--g);line-height:1;letter-spacing:2px}
+.hl{font-family:var(--fi);font-style:italic;font-size:17px;color:var(--t2);margin-top:3px}
+.hbar{height:7px;background:var(--b1);border-radius:4px;overflow:hidden;margin:14px 0 6px}
+.hfill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--red),var(--amber),var(--g));width:74%;animation:grow 1.8s ease both}
+@keyframes grow{from{width:0}to{width:74%}}
+.hmarks{display:flex;justify-content:space-between;font-size:10px;color:var(--t3)}
+.sbars{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.sr{display:flex;align-items:center;gap:10px}
+.sl{font-size:12px;color:var(--t);font-weight:500;width:105px;flex-shrink:0}
+.st{flex:1;height:5px;background:var(--b1);border-radius:3px;overflow:hidden}
+.sf{height:100%;border-radius:3px}
+.sv{font-size:12px;color:var(--t2);font-weight:600;width:34px;text-align:right;flex-shrink:0}
+
+/* Goals card */
+.gi{background:var(--ink2);border-radius:12px;border:.5px solid var(--b1);padding:14px;margin-bottom:10px}
+.git{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.gin{font-size:14px;font-weight:700;color:var(--t);display:flex;align-items:center;gap:7px}
+.gin i{font-size:15px}
+.gip{font-family:var(--fh);font-size:17px;letter-spacing:.5px}
+.gibar{height:5px;background:var(--b1);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.gib{height:100%;border-radius:3px}
+.gif{display:flex;justify-content:space-between;font-size:11px;color:var(--t3)}
+.streak-box{background:var(--ink2);border-radius:12px;border:.5px solid var(--b1);padding:14px;display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.st-left{font-size:11px;color:var(--t2);margin-bottom:3px}
+.st-n{font-family:var(--fh);font-size:26px;color:var(--amber);letter-spacing:.5px}
+.st-dots{display:flex;gap:5px}
+.sd{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+.sd.d{background:var(--g);color:var(--ink)}
+.sd.t{background:var(--amber);color:var(--ink)}
+.sd.e{background:var(--b1);color:var(--t3)}
+
+/* Advanced grid */
+.adv-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.adv-item{background:var(--ink2);border-radius:12px;border:.5px solid var(--b1);padding:14px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;transition:border-color .2s}
+.adv-item:hover{border-color:var(--b2)}
+.adv-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.adv-ico i{font-size:17px}
+.adv-t{font-size:12px;font-weight:700;color:var(--t)}
+.adv-d{font-size:11px;color:var(--t2)}
+.hm-mini{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:10px}
+
+/* STUDENT SECTION */
+.stu{background:var(--ink2);border-top:.5px solid var(--b1);border-bottom:.5px solid var(--b1)}
+.stu-g{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.perks{display:flex;flex-direction:column;gap:10px;margin-top:28px}
+.perk{display:flex;align-items:flex-start;gap:13px;padding:15px;background:var(--card);border-radius:13px;border:.5px solid var(--b1);transition:all .2s}
+.perk:hover{border-color:var(--g);transform:translateX(5px)}
+.pico{width:38px;height:38px;border-radius:11px;background:var(--gd);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pico i{font-size:18px;color:var(--g)}
+.pt{font-size:14px;font-weight:700;color:var(--t);margin-bottom:3px}
+.pd{font-size:13px;color:var(--t2);line-height:1.5}
+.id-card{background:linear-gradient(150deg,#0A1E3C,#142C56,#0D1F3A);border-radius:22px;border:.5px solid var(--b2);padding:26px;position:relative;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.5)}
+.id-card::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(ellipse,#00F07B0D,transparent 70%)}
+.id-top{display:flex;align-items:center;gap:8px;margin-bottom:22px}
+.id-dot{width:7px;height:7px;border-radius:50%;background:var(--g);animation:blink 2s infinite}
+.id-brand{font-family:var(--fh);font-size:14px;color:var(--g);letter-spacing:2px}
+.id-av{width:52px;height:52px;border-radius:15px;background:var(--gd);border:1.5px solid var(--gm);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:19px;color:var(--g);margin-bottom:9px;letter-spacing:1px}
+.id-n{font-family:var(--fh);font-size:22px;color:var(--t);letter-spacing:1px;margin-bottom:3px}
+.id-c{font-size:12px;color:var(--t2);margin-bottom:14px}
+.id-bs{display:flex;gap:7px;flex-wrap:wrap}
+.id-b{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:5px 11px;font-size:11px;font-weight:700}
+.id-div{height:.5px;background:var(--b1);margin:15px 0}
+.id-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.id-sl{font-size:9px;color:var(--t3);letter-spacing:.5px;margin-bottom:2px;font-weight:600}
+.id-sv{font-family:var(--fh);font-size:19px;color:var(--t);letter-spacing:.5px}
+
+/* HOW */
+.how-g{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--b1);border-radius:18px;overflow:hidden;margin-top:60px}
+.how-s{background:var(--card);padding:30px 22px;position:relative;transition:background .25s}
+.how-s:hover{background:var(--card2)}
+.hwn{font-family:var(--fh);font-size:58px;color:var(--b1);line-height:1;margin-bottom:14px;transition:color .25s;letter-spacing:1px}
+.how-s:hover .hwn{color:var(--g)}
+.hwico{width:42px;height:42px;border-radius:11px;background:var(--gd);display:flex;align-items:center;justify-content:center;margin-bottom:13px;transition:background .25s}
+.how-s:hover .hwico{background:var(--gm)}
+.hwico i{font-size:21px;color:var(--g)}
+.hwh{font-family:var(--fh);font-size:19px;letter-spacing:.5px;color:var(--t);margin-bottom:7px}
+.hwp{font-size:13px;color:var(--t2);line-height:1.65}
+
+/* PRICING */
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:60px}
+.pc{background:var(--card);border-radius:22px;border:.5px solid var(--b1);padding:30px;position:relative;overflow:hidden;transition:all .28s}
+.pc::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent)}
+.pc:hover{transform:translateY(-6px);border-color:var(--b2);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.pc.feat{border-color:var(--g);background:linear-gradient(160deg,var(--card2),var(--card))}
+.pc.feat::before{background:linear-gradient(90deg,transparent,var(--g),transparent);opacity:.5}
+.pc.feat:hover{box-shadow:0 30px 80px rgba(0,240,123,.07)}
+.feat-l{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--g);color:var(--ink);font-size:11px;font-weight:800;padding:4px 16px;border-radius:20px;white-space:nowrap;font-family:var(--fb);letter-spacing:.5px}
+.pplan{font-size:11px;font-weight:800;color:var(--t3);letter-spacing:1.5px;margin-bottom:8px}
+.pamt{font-family:var(--fh);font-size:54px;color:var(--t);letter-spacing:-1px;line-height:1}
+.pper{font-size:13px;color:var(--t2);margin-bottom:6px}
+.pnote{font-size:13px;color:var(--t2);margin-bottom:22px;line-height:1.5}
+.pdiv{height:.5px;background:var(--b1);margin-bottom:20px}
+.pfl{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:24px}
+.pfl li{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--t2)}
+.pfl li i{font-size:15px;color:var(--g);flex-shrink:0}
+.pfl li.no{color:var(--t3)}
+.pfl li.no i{color:var(--t3)}
+.pcta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:13px;font-size:14px;font-weight:800;font-family:var(--fb);cursor:none;border:none;transition:all .22s;letter-spacing:.3px}
+.pg-btn{background:var(--gd);color:var(--g);border:.5px solid var(--gm)}
+.pg-btn:hover{background:var(--g);color:var(--ink)}
+.pm-btn{background:var(--g);color:var(--ink)}
+.pm-btn:hover{background:#00FF8B}
+.pb-btn{background:var(--bd);color:var(--blue);border:.5px solid rgba(79,142,255,.3)}
+.pb-btn:hover{background:var(--blue);color:#fff}
+.stag{display:inline-flex;align-items:center;gap:5px;background:var(--ad);color:var(--amber);font-size:11px;padding:4px 10px;border-radius:10px;font-weight:700;margin-top:10px}
+.stag i{font-size:11px}
+
+/* TESTIMONIALS */
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tcard{background:var(--card);border-radius:18px;border:.5px solid var(--b1);padding:22px;transition:all .25s;position:relative;overflow:hidden}
+.tcard::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent)}
+.tcard:hover{border-color:var(--b2);transform:translateY(-4px)}
+.tstars{display:flex;gap:2px;margin-bottom:12px}
+.tstars i{font-size:12px;color:var(--amber)}
+.tq{font-family:var(--fi);font-style:italic;font-size:15px;color:var(--t);line-height:1.68;margin-bottom:16px}
+.tau{display:flex;align-items:center;gap:9px}
+.tav{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:13px;letter-spacing:.5px}
+.tn{font-size:13px;font-weight:700;color:var(--t)}
+.ti2{font-size:12px;color:var(--t2)}
+
+/* FAQ */
+.faq{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.fi{background:var(--card);border-radius:13px;border:.5px solid var(--b1);overflow:hidden;transition:border-color .2s}
+.fi.open{border-color:var(--b2)}
+.fq{display:flex;justify-content:space-between;align-items:center;padding:17px 22px;cursor:none;transition:background .15s}
+.fq:hover{background:var(--card2)}
+.fqt{font-size:15px;font-weight:600;color:var(--t)}
+.fq i{font-size:17px;color:var(--t3);transition:transform .25s,color .2s;flex-shrink:0}
+.fi.open .fq i{transform:rotate(45deg);color:var(--g)}
+.fa{display:none;padding:0 22px 16px;font-size:14px;color:var(--t2);line-height:1.78}
+.fi.open .fa{display:block}
+
+/* WAITLIST CTA */
+.cta{text-align:center;padding:110px 40px;position:relative;overflow:hidden}
+.cta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:700px;height:400px;background:radial-gradient(ellipse,#00F07B0A,transparent 70%);pointer-events:none}
+.ctah{font-family:var(--fh);font-size:clamp(60px,8vw,118px);line-height:.93;letter-spacing:2px;margin-bottom:14px}
+.ctah .gi{color:var(--g)}
+.ctah .ii{font-family:var(--fi);font-style:italic;color:var(--t2);letter-spacing:0;font-size:.85em}
+.ctasub{font-size:17px;color:var(--t2);margin-bottom:44px;font-weight:300;max-width:480px;margin-left:auto;margin-right:auto}
+.ctasub strong{color:var(--g);font-weight:600}
+.wl-ct{display:inline-flex;align-items:center;gap:7px;background:var(--gd);border:.5px solid var(--gm);border-radius:20px;padding:7px 16px;font-size:13px;color:var(--g);font-weight:700;margin-bottom:26px}
+.wl-ct i{font-size:15px}
+.wbox{background:var(--card2);border:.5px solid var(--b2);border-radius:24px;padding:30px;max-width:520px;margin:0 auto;position:relative;overflow:hidden}
+.wbox::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--g),transparent);opacity:.4}
+.wt{font-family:var(--fh);font-size:20px;color:var(--t);margin-bottom:5px;letter-spacing:.5px}
+.ws{font-size:14px;color:var(--t2);margin-bottom:16px}
+.wf{display:flex;gap:10px}
+.win{flex:1;background:var(--card);border:.5px solid var(--b1);border-radius:12px;padding:13px 16px;font-size:14px;color:var(--t);font-family:var(--fb);outline:none;transition:border-color .2s;min-width:0}
+.win:focus{border-color:var(--g)}
+.win::placeholder{color:var(--t3)}
+.wbtn{background:var(--g);color:var(--ink);border:none;border-radius:12px;padding:13px 24px;font-size:14px;font-weight:800;font-family:var(--fb);cursor:none;transition:all .2s;white-space:nowrap;letter-spacing:.3px}
+.wbtn:hover{background:#00FF8B;transform:translateY(-1px);box-shadow:0 8px 28px var(--gm)}
+.wmeta{display:flex;justify-content:center;gap:18px;margin-top:13px;flex-wrap:wrap}
+.wm{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t3);font-weight:500}
+.wm i{font-size:13px;color:var(--g)}
+.wok{display:none;text-align:center;padding:8px 0}
+.wok i{font-size:38px;color:var(--g);display:block;margin-bottom:10px}
+.wok p{font-family:var(--fh);font-size:20px;color:var(--t);margin-bottom:5px;letter-spacing:.5px}
+.wok span{font-size:13px;color:var(--t2)}
+
+/* TEAM DAV */
+.dav{padding:80px 40px;background:var(--ink2);border-top:.5px solid var(--b1);text-align:center;position:relative;overflow:hidden}
+.dav::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:300px;background:radial-gradient(ellipse,#00F07B07,transparent 70%);pointer-events:none}
+.dav-tag{display:inline-flex;align-items:center;gap:7px;border:.5px solid var(--b2);border-radius:20px;padding:6px 15px;font-size:11px;color:var(--t3);font-weight:700;letter-spacing:1.5px;margin-bottom:26px}
+.dav-av{width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,var(--card2),#101E38);border:.5px solid var(--b2);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:26px;color:var(--g);margin:0 auto 15px;letter-spacing:2px;box-shadow:0 8px 40px var(--gd)}
+.dav-n{font-family:var(--fh);font-size:clamp(36px,4.5vw,56px);color:var(--t);letter-spacing:2px;margin-bottom:5px}
+.dav-role{font-family:var(--fi);font-style:italic;font-size:18px;color:var(--t2);margin-bottom:18px}
+.dav-desc{font-size:16px;color:var(--t2);line-height:1.75;max-width:580px;margin:0 auto 26px;font-weight:300}
+.dav-desc strong{color:var(--t)}
+.dav-desc span{color:var(--g);font-weight:700}
+.dav-chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.dc{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:.5px solid var(--b1);border-radius:20px;padding:7px 15px;font-size:13px;color:var(--t2);font-weight:500;transition:all .2s}
+.dc:hover{border-color:var(--g);color:var(--g);background:var(--gd)}
+.dc i{font-size:14px}
+
+/* FOOTER */
+footer{background:var(--ink);border-top:.5px solid var(--b1);padding:54px 40px 30px;position:relative;z-index:2}
+.ftin{max-width:1280px;margin:0 auto}
+.ftg{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;gap:56px;margin-bottom:44px}
+.ftlogo{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.ftdesc{font-size:14px;color:var(--t2);line-height:1.65;max-width:240px;font-weight:300}
+.ftmade{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t3);margin-top:13px}
+.ftf{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:16px;border-top:.5px solid var(--b1)}
+.ftfav{width:34px;height:34px;border-radius:10px;background:var(--gd);border:.5px solid var(--gm);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:12px;color:var(--g);flex-shrink:0;letter-spacing:.5px}
+.ftfn{font-size:14px;font-weight:700;color:var(--t)}
+.ftfi{font-size:12px;color:var(--t2)}
+.fttl{font-size:11px;font-weight:800;color:var(--t);letter-spacing:1px;margin-bottom:15px}
+.ftlinks{list-style:none;display:flex;flex-direction:column;gap:9px}
+.ftlinks a{font-size:14px;color:var(--t2);text-decoration:none;transition:color .2s}
+.ftlinks a:hover{color:var(--g)}
+.ftbot{display:flex;justify-content:space-between;align-items:center;padding-top:22px;border-top:.5px solid var(--b1);flex-wrap:wrap;gap:12px}
+.ftcopy{font-size:13px;color:var(--t3)}
+.ftcopy span{color:var(--g);font-weight:600}
+.ftsoc{display:flex;gap:8px}
+.soc{width:33px;height:33px;border-radius:9px;background:var(--card);border:.5px solid var(--b1);display:flex;align-items:center;justify-content:center;text-decoration:none;transition:all .18s}
+.soc:hover{border-color:var(--g);background:var(--gd)}
+.soc i{font-size:15px;color:var(--t2);transition:color .18s}
+.soc:hover i{color:var(--g)}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
+.rv.vi{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+/* MOBILE */
+@media(max-width:1024px){
+  .hin{grid-template-columns:1fr;gap:56px;text-align:center;padding:80px 0 60px}
+  .pwrap{display:flex;justify-content:center}
+  .hbtns,.hmeta{justify-content:center}
+  .frow,.frow.rev{grid-template-columns:1fr;direction:ltr;gap:44px}
+  .stu-g{grid-template-columns:1fr;gap:44px}
+  .how-g{grid-template-columns:1fr 1fr;border-radius:14px}
+  .pg{grid-template-columns:1fr}
+  .tgrid{grid-template-columns:1fr}
+  .ftg{grid-template-columns:1fr 1fr;gap:30px}
+  .nul{display:none}
+}
+@media(max-width:640px){
+  section{padding:80px 20px}
+  .hero,.cta,.dav{padding-left:20px;padding-right:20px}
+  nav .ni{padding:0 20px}
+  .how-g{grid-template-columns:1fr}
+  .ftg{grid-template-columns:1fr}
+  .wf{flex-direction:column}
+  .ftbot{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="ni">
+    <a class="logo" href="#home">
+      <div class="lm"><i class="ti ti-chart-arrows-vertical"></i></div>
+      <span class="ln">PAISYNEX</span>
+    </a>
+    <ul class="nul">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#student">Students</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <div class="cs-pill"><span class="bdot"></span><i class="ti ti-rocket" style="font-size:14px;color:var(--amber)"></i>Coming soon</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home" style="padding:0 40px">
+  <div class="hbg">
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+    <div class="hgrid"></div>
+    <div class="ticker-wrap">
+      <div class="ticker" id="tk">
+        <span class="ti">TRACK EVERY PAISA</span><span class="ti">SAVE EVERY RUPEE</span><span class="ti">STUDENT FIRST</span><span class="ti">AI POWERED</span><span class="ti">FREE FOR STUDENTS</span><span class="ti">COMING SOON</span><span class="ti">DAV PRODUCTIONS</span><span class="ti">INDIA 🇮🇳</span>
+        <span class="ti">TRACK EVERY PAISA</span><span class="ti">SAVE EVERY RUPEE</span><span class="ti">STUDENT FIRST</span><span class="ti">AI POWERED</span><span class="ti">FREE FOR STUDENTS</span><span class="ti">COMING SOON</span><span class="ti">DAV PRODUCTIONS</span><span class="ti">INDIA 🇮🇳</span>
+      </div>
+    </div>
+  </div>
+  <div class="hin">
+    <div>
+      <div class="hey"><div class="hline"></div><span class="het">India's smartest expense tracker</span></div>
+      <h1 class="hh1">TRACK<br/><span class="gw">EVERY</span><br/><span class="iw">paisa.</span></h1>
+      <p class="hsub">Built for Indian students. <strong>AI-powered insights</strong>, gamified savings, and <strong>free premium</strong> for verified students — a financial companion that thinks like you.</p>
+      <div class="hbtns">
+        <button class="bg" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})"><i class="ti ti-bell"></i>Join the waitlist</button>
+        <button class="bo" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})"><i class="ti ti-arrow-down"></i>Explore features</button>
+      </div>
+      <div class="hmeta">
+        <div class="hm"><i class="ti ti-school"></i>Free for students</div>
+        <div class="hm"><i class="ti ti-wifi-off"></i>Works offline</div>
+        <div class="hm"><i class="ti ti-lock"></i>100% private</div>
+        <div class="hm"><i class="ti ti-brand-google-play"></i>Android first</div>
+      </div>
+    </div>
+    <div class="pwrap">
+      <div class="pglow"></div>
+      <div class="pf">
+        <div class="ps">
+          <div class="psb"><span>9:41</span><span style="display:flex;gap:3px;align-items:center"><i class="ti ti-wifi" style="font-size:9px"></i><i class="ti ti-battery-2" style="font-size:9px"></i></span></div>
+          <div class="pb">
+            <div style="margin-bottom:8px"><div style="font-size:9px;color:var(--t2)">Good morning, Aryan 👋</div><div style="font-family:var(--fh);font-size:14px;font-weight:700;color:var(--t);letter-spacing:.5px">DASHBOARD</div></div>
+            <div class="phc">
+              <div class="plb">MAY 2025 · SPENT</div>
+              <div class="pamt">₹4,320</div>
+              <div class="ppill"><i class="ti ti-trending-down" style="font-size:8px"></i>₹680 under budget</div>
+              <div class="psafe"><i class="ti ti-shield-check" style="font-size:8px"></i>Safe today: <b style="color:#fff;margin-left:2px">₹180</b></div>
+            </div>
+            <div class="pstats">
+              <div class="pstat"><div class="psl">BUDGET LEFT</div><div class="psv" style="color:var(--g)">₹680</div></div>
+              <div class="pstat"><div class="psl">STREAK</div><div class="psv" style="color:var(--amber)">🔥 7</div></div>
+            </div>
+            <div class="plist">
+              <div style="font-size:8px;color:var(--t2);margin-bottom:5px;letter-spacing:.5px">RECENT</div>
+              <div class="pe"><div class="peico" style="background:#00F07B15"><i class="ti ti-tools-kitchen-2" style="color:var(--g)"></i></div><div class="pen">Mess fee</div><div class="pea">-₹850</div></div>
+              <div class="pe"><div class="peico" style="background:#4F8EFF15"><i class="ti ti-book" style="color:var(--blue)"></i></div><div class="pen">Textbook PDF</div><div class="pea">-₹120</div></div>
+              <div class="pe"><div class="peico" style="background:#FF9A3C15"><i class="ti ti-bus" style="color:var(--amber)"></i></div><div class="pen">Auto fare</div><div class="pea">-₹45</div></div>
+            </div>
+          </div>
+          <div class="pnav">
+            <div class="pnb on"><i class="ti ti-home"></i><span>Home</span></div>
+            <div class="pnb"><i class="ti ti-chart-bar"></i><span>Reports</span></div>
+            <div class="pnb"><i class="ti ti-circle-plus" style="font-size:20px"></i><span>Add</span></div>
+            <div class="pnb"><i class="ti ti-target"></i><span>Goals</span></div>
+            <div class="pnb"><i class="ti ti-user"></i><span>Profile</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCROLL STRIP -->
+<div class="strip">
+  <div class="strip-track" id="st">
+    <span class="strip-i hi"><i class="ti ti-sparkles"></i>Student-first experience</span>
+    <span class="strip-i"><i class="ti ti-brain"></i>AI-powered insights</span>
+    <span class="strip-i hi"><i class="ti ti-heart"></i>Financial health tracking</span>
+    <span class="strip-i"><i class="ti ti-trophy"></i>Gamified saving system</span>
+    <span class="strip-i hi"><i class="ti ti-chart-bar"></i>Personalized budgeting</span>
+    <span class="strip-i"><i class="ti ti-bolt"></i>Fast expense tracking</span>
+    <span class="strip-i hi"><i class="ti ti-device-mobile"></i>Beautiful modern UI</span>
+    <span class="strip-i"><i class="ti ti-wifi-off"></i>Works offline</span>
+    <span class="strip-i hi"><i class="ti ti-sparkles"></i>Student-first experience</span>
+    <span class="strip-i"><i class="ti ti-brain"></i>AI-powered insights</span>
+    <span class="strip-i hi"><i class="ti ti-heart"></i>Financial health tracking</span>
+    <span class="strip-i"><i class="ti ti-trophy"></i>Gamified saving system</span>
+    <span class="strip-i hi"><i class="ti ti-chart-bar"></i>Personalized budgeting</span>
+    <span class="strip-i"><i class="ti ti-bolt"></i>Fast expense tracking</span>
+    <span class="strip-i hi"><i class="ti ti-device-mobile"></i>Beautiful modern UI</span>
+    <span class="strip-i"><i class="ti ti-wifi-off"></i>Works offline</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="si">
+    <div class="rv" style="margin-bottom:72px">
+      <div class="ey"><div class="el"></div><span class="et">FEATURES</span></div>
+      <h2 style="font-family:var(--fh);font-size:clamp(46px,5.5vw,82px);line-height:.92;letter-spacing:2px;color:var(--t)">EVERYTHING YOU NEED TO<br/><span style="color:var(--g)">MASTER YOUR MONEY</span></h2>
+    </div>
+
+    <!-- 01 AI -->
+    <div class="frow rv">
+      <div>
+        <div class="fnum">01 — SMART AI INTELLIGENCE</div>
+        <h3 class="fh">YOUR PERSONAL<br/>FINANCE<br/><span class="vc">BRAIN</span></h3>
+        <p class="fp">Paisynex analyses your spending DNA — patterns, cycles, habits — to predict the future, score your financial health, and surface weekly insights you'd never find yourself.</p>
+        <div class="ftags">
+          <span class="ftag"><i class="ti ti-chart-line" style="color:var(--violet)"></i>Spending prediction</span>
+          <span class="ftag"><i class="ti ti-shield-check" style="color:var(--g)"></i>Safe-to-spend today</span>
+          <span class="ftag"><i class="ti ti-mood-smile" style="color:var(--amber)"></i>Spending personality</span>
+          <span class="ftag"><i class="ti ti-magic" style="color:var(--blue)"></i>Auto-categorise</span>
+          <span class="ftag"><i class="ti ti-heartbeat" style="color:var(--red)"></i>Health score</span>
+        </div>
+      </div>
+      <div>
+        <div class="vcard">
+          <div class="vacc" style="background:var(--violet);opacity:.14;top:-60px;right:-60px;width:180px;height:180px"></div>
+          <div class="ai-head">
+            <div class="ai-ico"><i class="ti ti-brain"></i></div>
+            <div class="ai-tt">Weekly AI Insight</div>
+            <div class="ai-badge">New</div>
+          </div>
+          <div class="ai-msg">You spend <b>38% more on weekends</b>. A ₹200 Saturday cap could save <b>₹300 this month</b>.</div>
+          <div class="health-sc">
+            <div class="hn">74</div>
+            <div class="hl">Good standing</div>
+            <div class="hbar"><div class="hfill"></div></div>
+            <div class="hmarks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          </div>
+          <div class="sbars">
+            <div class="sr"><span class="sl">Food</span><div class="st"><div class="sf" style="width:73%;background:var(--g)"></div></div><span class="sv">73%</span></div>
+            <div class="sr"><span class="sl">Entertainment</span><div class="st"><div class="sf" style="width:96%;background:var(--amber)"></div></div><span class="sv">96%</span></div>
+            <div class="sr"><span class="sl">Transport</span><div class="st"><div class="sf" style="width:37%;background:var(--blue)"></div></div><span class="sv">37%</span></div>
+            <div class="sr"><span class="sl">Education</span><div class="st"><div class="sf" style="width:52%;background:var(--violet)"></div></div><span class="sv">52%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 GOALS -->
+    <div class="frow rev rv">
+      <div>
+        <div class="vcard">
+          <div class="vacc" style="background:var(--g);opacity:.1;bottom:-60px;left:-60px;width:200px;height:200px"></div>
+          <div class="gi">
+            <div class="git"><div class="gin"><i class="ti ti-device-laptop" style="color:var(--blue)"></i>New laptop</div><div class="gip" style="color:var(--blue)">62%</div></div>
+            <div class="gibar"><div class="gib" style="width:62%;background:var(--blue)"></div></div>
+            <div class="gif"><span>₹12,400 saved</span><span>Goal: ₹20,000</span></div>
+          </div>
+          <div class="gi">
+            <div class="git"><div class="gin"><i class="ti ti-train" style="color:var(--violet)"></i>Trip to Goa</div><div class="gip" style="color:var(--violet)">28%</div></div>
+            <div class="gibar"><div class="gib" style="width:28%;background:var(--violet)"></div></div>
+            <div class="gif"><span>₹2,800 saved</span><span>Goal: ₹10,000</span></div>
+          </div>
+          <div class="gi" style="margin-bottom:0">
+            <div class="git"><div class="gin"><i class="ti ti-coin" style="color:var(--g)"></i>Emergency fund</div><div class="gip" style="color:var(--g)">45%</div></div>
+            <div class="gibar"><div class="gib" style="width:45%;background:var(--g)"></div></div>
+            <div class="gif"><span>₹4,500 saved</span><span>Goal: ₹10,000</span></div>
+          </div>
+          <div class="streak-box">
+            <div><div class="st-left">Current streak</div><div class="st-n">🔥 7 DAYS</div></div>
+            <div class="st-dots">
+              <div class="sd d">M</div><div class="sd d">T</div><div class="sd d">W</div><div class="sd d">T</div>
+              <div class="sd t">F</div><div class="sd e">S</div><div class="sd e">S</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="fnum">02 — GOALS & GAMIFICATION</div>
+        <h3 class="fh">SAVING IS<br/>SUPPOSED<br/>TO BE <span class="gc">FUN</span></h3>
+        <p class="fp">Set savings targets, track progress visually, maintain daily streaks, and earn badges. Because building wealth should feel like levelling up.</p>
+        <div class="ftags">
+          <span class="ftag"><i class="ti ti-flame" style="color:var(--amber)"></i>Daily streaks</span>
+          <span class="ftag"><i class="ti ti-medal" style="color:var(--amber)"></i>Badges</span>
+          <span class="ftag"><i class="ti ti-trophy" style="color:var(--amber)"></i>Challenges</span>
+          <span class="ftag"><i class="ti ti-target" style="color:var(--g)"></i>Savings goals</span>
+          <span class="ftag"><i class="ti ti-star" style="color:var(--amber)"></i>Level system</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03 ADVANCED -->
+    <div class="frow rv">
+      <div>
+        <div class="fnum">03 — BUILT FOR REAL LIFE</div>
+        <h3 class="fh">EVERY TOOL<br/>YOU'LL EVER<br/><span class="bc">NEED</span></h3>
+        <p class="fp">Voice expense entry. Receipt scanning. Recurring bills. Split expenses. Calendar view. Heatmap. App lock. Multi-language. Offline-first. Everything — in one beautiful app.</p>
+        <div class="ftags">
+          <span class="ftag"><i class="ti ti-microphone" style="color:var(--g)"></i>Voice input</span>
+          <span class="ftag"><i class="ti ti-camera" style="color:var(--amber)"></i>Receipt scan</span>
+          <span class="ftag"><i class="ti ti-repeat" style="color:var(--blue)"></i>Recurring</span>
+          <span class="ftag"><i class="ti ti-users" style="color:var(--violet)"></i>Split bills</span>
+          <span class="ftag"><i class="ti ti-calendar-stats" style="color:var(--g)"></i>Heatmap</span>
+          <span class="ftag"><i class="ti ti-wifi-off" style="color:var(--blue)"></i>Offline</span>
+          <span class="ftag"><i class="ti ti-lock" style="color:var(--t2)"></i>App lock</span>
+        </div>
+      </div>
+      <div>
+        <div class="vcard">
+          <div class="vacc" style="background:var(--blue);opacity:.13;top:-60px;right:-60px;width:180px;height:180px"></div>
+          <div class="adv-grid">
+            <div class="adv-item"><div class="adv-ico" style="background:var(--gd)"><i class="ti ti-microphone" style="color:var(--g)"></i></div><div class="adv-t">Voice Add</div><div class="adv-d">Hands-free expense entry</div></div>
+            <div class="adv-item"><div class="adv-ico" style="background:var(--ad)"><i class="ti ti-camera" style="color:var(--amber)"></i></div><div class="adv-t">Receipt Scan</div><div class="adv-d">Photo → expense instantly</div></div>
+            <div class="adv-item"><div class="adv-ico" style="background:var(--bd)"><i class="ti ti-repeat" style="color:var(--blue)"></i></div><div class="adv-t">Recurring</div><div class="adv-d">Auto-log bills & EMIs</div></div>
+            <div class="adv-item"><div class="adv-ico" style="background:var(--vd)"><i class="ti ti-users" style="color:var(--violet)"></i></div><div class="adv-t">Split Bills</div><div class="adv-d">Divide with friends easily</div></div>
+          </div>
+          <div style="font-size:10px;color:var(--t2);margin:12px 0 6px;letter-spacing:.5px">MAY EXPENSE HEATMAP</div>
+          <div class="hm-mini" id="hmini"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STUDENT -->
+<section class="stu" id="student">
+  <div class="si">
+    <div class="stu-g">
+      <div>
+        <div class="ey rv"><div class="el"></div><span class="et">STUDENT MODE</span></div>
+        <h2 style="font-family:var(--fh);font-size:clamp(48px,5.5vw,80px);line-height:.92;letter-spacing:2px;margin-bottom:14px" class="rv">BUILT FOR<br/><span style="color:var(--g)">COLLEGE</span><br/>LIFE</h2>
+        <p style="font-size:16px;color:var(--t2);line-height:1.75;font-weight:300;max-width:460px;margin-bottom:0" class="rv">The only tracker that understands hostel life, mess fees, and semester budgets. All premium features are <strong style="color:var(--g)">completely free</strong> after verifying your college ID.</p>
+        <div class="perks">
+          <div class="perk rv"><div class="pico"><i class="ti ti-id-badge"></i></div><div><div class="pt">Free premium with ID verification</div><div class="pd">Verify once, full premium free for 1 year. Renewable every semester — forever.</div></div></div>
+          <div class="perk rv d1"><div class="pico"><i class="ti ti-building"></i></div><div><div class="pt">Hostel & mess categories</div><div class="pd">Mess fees, hostel rent, canteen, books — the things you actually spend on.</div></div></div>
+          <div class="perk rv d2"><div class="pico"><i class="ti ti-calendar-month"></i></div><div><div class="pt">Semester mode</div><div class="pd">Budget across your full semester, not just month by month.</div></div></div>
+          <div class="perk rv d3"><div class="pico"><i class="ti ti-trophy"></i></div><div><div class="pt">Student-only challenges</div><div class="pd">Compete on savings leaderboards and earn exclusive student badges.</div></div></div>
+        </div>
+      </div>
+      <div class="rv d1">
+        <div class="id-card">
+          <div class="id-top"><div class="id-dot"></div><div class="id-brand">PAISYNEX STUDENT</div></div>
+          <div class="id-av">AK</div>
+          <div class="id-n">ARYAN KUMAR</div>
+          <div class="id-c">IIT Delhi · Computer Science · 2nd Year</div>
+          <div class="id-bs">
+            <div class="id-b" style="background:var(--gd);border:.5px solid var(--gm);color:var(--g)"><i class="ti ti-shield-check"></i>Verified</div>
+            <div class="id-b" style="background:var(--ad);border:.5px solid rgba(255,154,60,.3);color:var(--amber)"><i class="ti ti-crown"></i>Premium free</div>
+          </div>
+          <div class="id-div"></div>
+          <div class="id-stats">
+            <div><div class="id-sl">LEVEL</div><div class="id-sv" style="color:var(--amber)">LV 8</div></div>
+            <div><div class="id-sl">STREAK</div><div class="id-sv" style="color:var(--g)">7 🔥</div></div>
+            <div><div class="id-sl">SAVED</div><div class="id-sv">₹19.7k</div></div>
+          </div>
+          <div class="id-div"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span style="background:var(--gd);color:var(--g);font-size:11px;padding:4px 11px;border-radius:20px;font-weight:700">⭐ Budget Hero</span>
+            <span style="background:var(--ad);color:var(--amber);font-size:11px;padding:4px 11px;border-radius:20px;font-weight:700">🔥 7-day streak</span>
+            <span style="background:var(--vd);color:var(--violet);font-size:11px;padding:4px 11px;border-radius:20px;font-weight:700">😊 Mindful</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how">
+  <div class="si">
+    <div class="rv" style="text-align:center;margin-bottom:0">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px"><div class="el"></div><span class="et">HOW IT WORKS</span><div class="el"></div></div>
+      <h2 style="font-family:var(--fh);font-size:clamp(46px,6vw,90px);line-height:.92;letter-spacing:2px;color:var(--t)">UP IN <span style="color:var(--g)">60</span><br/>SECONDS</h2>
+    </div>
+    <div class="how-g">
+      <div class="how-s rv"><div class="hwn">01</div><div class="hwico"><i class="ti ti-download"></i></div><div class="hwh">DOWNLOAD</div><div class="hwp">Get Paisynex from the Play Store. Create your account in seconds.</div></div>
+      <div class="how-s rv d1"><div class="hwn">02</div><div class="hwico"><i class="ti ti-school"></i></div><div class="hwh">VERIFY ID</div><div class="hwp">Upload your college ID. Verified in 24 hours, all premium features unlock free.</div></div>
+      <div class="how-s rv d2"><div class="hwn">03</div><div class="hwico"><i class="ti ti-circle-plus"></i></div><div class="hwh">LOG EXPENSES</div><div class="hwp">Add by typing, voice, or receipt photo. Auto-categorised for you.</div></div>
+      <div class="how-s rv d3"><div class="hwn">04</div><div class="hwico"><i class="ti ti-sparkles"></i></div><div class="hwh">GET INSIGHTS</div><div class="hwp">After a week, AI insights, health score and spending predictions kick in.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" style="background:var(--ink2);border-top:.5px solid var(--b1)">
+  <div class="si">
+    <div class="rv" style="text-align:center;margin-bottom:56px">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px"><div class="el"></div><span class="et">PRICING</span><div class="el"></div></div>
+      <h2 style="font-family:var(--fh);font-size:clamp(46px,6vw,90px);line-height:.92;letter-spacing:2px">SIMPLE.<br/><span style="color:var(--g)">HONEST.</span><br/>FAIR.</h2>
+    </div>
+    <div class="pg">
+      <div class="pc rv">
+        <div class="pplan">FREE · FOREVER</div>
+        <div class="pamt">₹0</div><div class="pper">no card needed</div>
+        <div class="pnote">All core features, free forever.</div>
+        <div class="pdiv"></div>
+        <ul class="pfl">
+          <li><i class="ti ti-check"></i>Unlimited expense tracking</li>
+          <li><i class="ti ti-check"></i>Basic reports & charts</li>
+          <li><i class="ti ti-check"></i>Budget tracking</li>
+          <li><i class="ti ti-check"></i>Offline storage</li>
+          <li><i class="ti ti-check"></i>Student mode access</li>
+          <li class="no"><i class="ti ti-x"></i>AI insights</li>
+          <li class="no"><i class="ti ti-x"></i>PDF export</li>
+        </ul>
+        <button class="pcta pg-btn" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})"><i class="ti ti-bell"></i>Notify me at launch</button>
+        <div style="text-align:center"><div class="stag"><i class="ti ti-clock"></i>Coming soon</div></div>
+      </div>
+      <div class="pc feat rv d1">
+        <div class="feat-l">Most popular</div>
+        <div class="pplan">PREMIUM</div>
+        <div style="display:flex;align-items:flex-end;gap:3px"><div class="pamt">₹49</div><div style="font-size:13px;color:var(--t2);padding-bottom:9px">/mo</div></div>
+        <div class="pper">or ₹299/yr · ₹999 lifetime</div>
+        <div class="pnote">Full Paisynex, every feature unlocked.</div>
+        <div class="pdiv"></div>
+        <ul class="pfl">
+          <li><i class="ti ti-check"></i>Everything in Free</li>
+          <li><i class="ti ti-check"></i>AI spending insights</li>
+          <li><i class="ti ti-check"></i>Advanced analytics</li>
+          <li><i class="ti ti-check"></i>PDF export</li>
+          <li><i class="ti ti-check"></i>Cloud backup & sync</li>
+          <li><i class="ti ti-check"></i>Home screen widgets</li>
+          <li><i class="ti ti-check"></i>Premium themes</li>
+        </ul>
+        <button class="pcta pm-btn" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})"><i class="ti ti-bell"></i>Join waitlist — 3 months free</button>
+        <div style="text-align:center"><div class="stag" style="background:var(--gd);color:var(--g)"><i class="ti ti-gift"></i>Early access perk</div></div>
+      </div>
+      <div class="pc rv d2" style="border-color:var(--blue)">
+        <div class="pplan" style="color:var(--blue)">STUDENT PREMIUM</div>
+        <div class="pamt" style="color:var(--g)">₹0</div>
+        <div class="pper">after ID verification</div>
+        <div class="pnote">All premium features, free for students.</div>
+        <div class="pdiv"></div>
+        <ul class="pfl">
+          <li><i class="ti ti-check"></i>All Premium features</li>
+          <li><i class="ti ti-check"></i>Hostel/mess categories</li>
+          <li><i class="ti ti-check"></i>Semester mode</li>
+          <li><i class="ti ti-check"></i>Pocket money tracking</li>
+          <li><i class="ti ti-check"></i>Student challenges</li>
+          <li><i class="ti ti-check"></i>Student leaderboard</li>
+          <li><i class="ti ti-check"></i>1 year free, renewable</li>
+        </ul>
+        <button class="pcta pb-btn" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})"><i class="ti ti-school"></i>Join student waitlist</button>
+        <div style="text-align:center"><div class="stag"><i class="ti ti-clock"></i>Coming soon</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section>
+  <div class="si">
+    <div class="rv" style="text-align:center;margin-bottom:52px">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px"><div class="el"></div><span class="et">EARLY FEEDBACK</span><div class="el"></div></div>
+      <h2 style="font-family:var(--fh);font-size:clamp(42px,5.5vw,78px);line-height:.92;letter-spacing:2px">WHAT BETA<br/><span style="color:var(--g)">TESTERS SAY</span></h2>
+    </div>
+    <div class="tgrid">
+      <div class="tcard rv"><div class="tstars"><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i></div><div class="tq">"The safe-to-spend number changed how I think about money. I check it every morning before leaving hostel. Nothing else does this."</div><div class="tau"><div class="tav" style="background:var(--gd);color:var(--g)">RK</div><div><div class="tn">Rohit Kumar</div><div class="ti2">IIT Bombay · Beta tester</div></div></div></div>
+      <div class="tcard rv d1"><div class="tstars"><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i></div><div class="tq">"Finally an app that gets hostel life. Mess category, semester mode, free premium as a student — this team actually understands us."</div><div class="tau"><div class="tav" style="background:var(--vd);color:var(--violet)">PS</div><div><div class="tn">Priya Sharma</div><div class="ti2">Delhi University · Beta tester</div></div></div></div>
+      <div class="tcard rv d2"><div class="tstars"><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-half-filled"></i></div><div class="tq">"The AI showed me I was wasting ₹800/month on snacks. Saw the heatmap. Fixed it in a week. This is genuinely incredible."</div><div class="tau"><div class="tav" style="background:var(--ad);color:var(--amber)">AM</div><div><div class="tn">Arjun Mehta</div><div class="ti2">BITS Pilani · Beta tester</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section style="background:var(--ink2);border-top:.5px solid var(--b1)">
+  <div class="si">
+    <div class="rv" style="text-align:center;margin-bottom:48px">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px"><div class="el"></div><span class="et">FAQ</span><div class="el"></div></div>
+      <h2 style="font-family:var(--fh);font-size:clamp(42px,5.5vw,78px);line-height:.92;letter-spacing:2px">QUESTIONS<br/><span style="color:var(--g)">ANSWERED</span></h2>
+    </div>
+    <div class="faq">
+      <div class="fi open"><div class="fq" onclick="faq(this)"><span class="fqt">When is Paisynex launching?</span><i class="ti ti-plus"></i></div><div class="fa">We're in the final stages of development and launching on Google Play Store very soon. Join the waitlist to be first — and get 3 months of premium free as an early user.</div></div>
+      <div class="fi"><div class="fq" onclick="faq(this)"><span class="fqt">Is student premium really 100% free?</span><i class="ti ti-plus"></i></div><div class="fa">Yes, absolutely. After verifying your college ID, all premium features unlock for one full year — AI insights, PDF export, cloud backup, advanced analytics, everything. Renews each semester. No hidden fees, no credit card ever required.</div></div>
+      <div class="fi"><div class="fq" onclick="faq(this)"><span class="fqt">Which colleges are supported?</span><i class="ti ti-plus"></i></div><div class="fa">Launching with 200+ colleges — all IITs, NITs, BITS campuses, DU colleges, and major state universities. If yours isn't listed, reach out and we'll add it within 48 hours.</div></div>
+      <div class="fi"><div class="fq" onclick="faq(this)"><span class="fqt">Does it work without internet?</span><i class="ti ti-plus"></i></div><div class="fa">Yes. Paisynex is offline-first. All expenses are stored locally on your device. Cloud sync and backup work when connected, but the core app functions fully without internet — perfect for hostels with spotty WiFi.</div></div>
+      <div class="fi"><div class="fq" onclick="faq(this)"><span class="fqt">Is my financial data private and secure?</span><i class="ti ti-plus"></i></div><div class="fa">Completely. Expenses are stored locally and encrypted. Cloud backup uses Firebase with full encryption. We never sell or share your data. Users can modify, delete, or request deletion of all data at any time through the app.</div></div>
+      <div class="fi"><div class="fq" onclick="faq(this)"><span class="fqt">What do early waitlist users get?</span><i class="ti ti-plus"></i></div><div class="fa">Everyone on the waitlist who downloads within the first 2 weeks of launch gets 3 months of Premium completely free — no card needed. AI insights, PDF export, cloud backup, widgets and premium themes included.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WAITLIST CTA -->
+<section class="cta" id="waitlist">
+  <div class="cta-glow"></div>
+  <div style="position:relative;z-index:1;max-width:680px;margin:0 auto">
+    <div class="wl-ct rv"><i class="ti ti-users"></i><span id="wlcount">2,847</span> students already waiting</div>
+    <h2 class="ctah rv">DON'T<br/>MISS THE<br/><span class="ii">launch.</span></h2>
+    <p class="ctasub rv">Join the waitlist. Be the first to know.<br/>Early users get <strong>3 months premium free.</strong></p>
+    <div class="wbox rv">
+      <div class="wt">GET NOTIFIED</div>
+      <div class="ws">Drop your email — we'll ping you the moment Paisynex goes live on Play Store.</div>
+      <div class="wf" id="wlform">
+        <input class="win" id="wlemail" type="email" placeholder="your@email.com"/>
+        <button class="wbtn" onclick="joinWL()">Notify me</button>
+      </div>
+      <div class="wok" id="wlok">
+        <i class="ti ti-circle-check"></i>
+        <p>YOU'RE ON THE LIST!</p>
+        <span>We'll email you the moment Paisynex launches. Get ready 🚀</span>
+      </div>
+      <div class="wmeta">
+        <div class="wm"><i class="ti ti-users"></i>2,847+ waiting</div>
+        <div class="wm"><i class="ti ti-mail-off"></i>Zero spam</div>
+        <div class="wm"><i class="ti ti-gift"></i>3 months free</div>
+        <div class="wm"><i class="ti ti-lock"></i>Secure</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section style="background:var(--ink2);border-top:.5px solid var(--b1)" id="about">
+  <div class="si">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start">
+      <div class="rv">
+        <div class="ey"><div class="el"></div><span class="et">ABOUT PAISYNEX</span></div>
+        <h2 style="font-family:var(--fh);font-size:clamp(40px,4.5vw,66px);line-height:.93;letter-spacing:2px;margin-bottom:20px;color:var(--t)">OUR VISION &<br/><span style="color:var(--g)">MISSION</span></h2>
+        <p style="font-size:16px;color:var(--t2);line-height:1.78;font-weight:300;margin-bottom:20px">Paisynex is a next-generation smart expense tracking platform built specially for students and modern users across India. Our mission is simple: to help people understand their spending habits, build smarter financial routines, and take control of their money in a simple, modern, and engaging way.</p>
+        <p style="font-size:16px;color:var(--t2);line-height:1.78;font-weight:300;margin-bottom:28px">Unlike traditional finance apps, Paisynex combines AI-powered insights, gamification, analytics, and beautiful design into one seamless platform — whether it's tracking tea expenses ☕, hostel spending 🍽️, travel costs 🚌, or monthly savings goals 🎯.</p>
+        <div style="padding:20px;background:var(--card);border-radius:14px;border:.5px solid var(--b2);border-left:3px solid var(--g)">
+          <div style="font-family:var(--fi);font-style:italic;font-size:17px;color:var(--t);line-height:1.6">"To become India's most loved student-first financial platform and help the next generation build smarter money habits."</div>
+          <div style="font-size:12px;color:var(--t3);margin-top:10px;font-weight:700;letter-spacing:.5px">OUR VISION</div>
+        </div>
+      </div>
+      <div class="rv d1">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="background:var(--card);border-radius:14px;border:.5px solid var(--b1);padding:18px;display:flex;align-items:flex-start;gap:13px;transition:border-color .2s" onmouseenter="this.style.borderColor='var(--g)'" onmouseleave="this.style.borderColor='var(--b1)'">
+            <div style="width:38px;height:38px;border-radius:11px;background:var(--gd);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-school" style="font-size:18px;color:var(--g)"></i></div>
+            <div><div style="font-size:14px;font-weight:700;color:var(--t);margin-bottom:4px">Student-first experience 🎓</div><div style="font-size:13px;color:var(--t2);line-height:1.5">Built around how students actually live — hostels, mess, pocket money, semesters.</div></div>
+          </div>
+          <div style="background:var(--card);border-radius:14px;border:.5px solid var(--b1);padding:18px;display:flex;align-items:flex-start;gap:13px;transition:border-color .2s" onmouseenter="this.style.borderColor='var(--g)'" onmouseleave="this.style.borderColor='var(--b1)'">
+            <div style="width:38px;height:38px;border-radius:11px;background:var(--vd);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-brain" style="font-size:18px;color:var(--violet)"></i></div>
+            <div><div style="font-size:14px;font-weight:700;color:var(--t);margin-bottom:4px">Smart AI-powered insights 🧠</div><div style="font-size:13px;color:var(--t2);line-height:1.5">Predictions, patterns, and personalised advice generated from your real data.</div></div>
+          </div>
+          <div style="background:var(--card);border-radius:14px;border:.5px solid var(--b1);padding:18px;display:flex;align-items:flex-start;gap:13px;transition:border-color .2s" onmouseenter="this.style.borderColor='var(--g)'" onmouseleave="this.style.borderColor='var(--b1)'">
+            <div style="width:38px;height:38px;border-radius:11px;background:var(--ad);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-trophy" style="font-size:18px;color:var(--amber)"></i></div>
+            <div><div style="font-size:14px;font-weight:700;color:var(--t);margin-bottom:4px">Gamified saving system 🎮</div><div style="font-size:13px;color:var(--t2);line-height:1.5">Streaks, badges, challenges, and levels that make financial discipline fun.</div></div>
+          </div>
+          <div style="background:var(--card);border-radius:14px;border:.5px solid var(--b1);padding:18px;display:flex;align-items:flex-start;gap:13px;transition:border-color .2s" onmouseenter="this.style.borderColor='var(--g)'" onmouseleave="this.style.borderColor='var(--b1)'">
+            <div style="width:38px;height:38px;border-radius:11px;background:var(--bd);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-chart-bar" style="font-size:18px;color:var(--blue)"></i></div>
+            <div><div style="font-size:14px;font-weight:700;color:var(--t);margin-bottom:4px">Personalized budgeting 📊</div><div style="font-size:13px;color:var(--t2);line-height:1.5">Custom budgets per category, daily limits, and semester planning tools.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM DAV -->
+<section style="padding:80px 40px;background:var(--ink);border-top:.5px solid var(--b1);text-align:center;position:relative;overflow:hidden">
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:300px;background:radial-gradient(ellipse,#00F07B07,transparent 70%);pointer-events:none"></div>
+  <div style="max-width:700px;margin:0 auto;position:relative;z-index:1">
+    <div style="display:inline-flex;align-items:center;gap:7px;border:.5px solid var(--b2);border-radius:20px;padding:6px 15px;font-size:11px;color:var(--t3);font-weight:700;letter-spacing:1.5px;margin-bottom:26px" class="rv"><i class="ti ti-code" style="font-size:13px"></i>CRAFTED WITH OBSESSION</div>
+    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,var(--card2),#101E38);border:.5px solid var(--b2);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:26px;color:var(--g);margin:0 auto 15px;letter-spacing:2px;box-shadow:0 8px 40px var(--gd)" class="rv">DAV</div>
+    <div style="font-family:var(--fh);font-size:clamp(36px,5vw,60px);color:var(--t);letter-spacing:2px;margin-bottom:5px" class="rv">DHIKSHAN A V</div>
+    <div style="font-family:var(--fi);font-style:italic;font-size:18px;color:var(--t2);margin-bottom:18px" class="rv">Founder · Designer · Developer</div>
+    <p style="font-size:16px;color:var(--t2);line-height:1.75;margin-bottom:26px;font-weight:300" class="rv">Paisynex was conceived, designed, and built from scratch by <strong style="color:var(--t)">Dhikshan A V</strong> and the <span style="color:var(--g);font-weight:700">Team DAV</span> — driven by one belief: every Indian student deserves a beautiful, intelligent tool to take control of their money. Not someday. <em>Now.</em></p>
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:20px" class="rv">
+      <div style="display:inline-flex;align-items:center;gap:6px;background:var(--card);border:.5px solid var(--b1);border-radius:20px;padding:7px 15px;font-size:13px;color:var(--t2);font-weight:500;transition:all .2s" onmouseenter="this.style.borderColor='var(--g)';this.style.color='var(--g)'" onmouseleave="this.style.borderColor='var(--b1)';this.style.color='var(--t2)'"><i class="ti ti-device-mobile" style="font-size:14px;color:var(--g)"></i>App — Team DAV</div>
+      <div style="display:inline-flex;align-items:center;gap:6px;background:var(--card);border:.5px solid var(--b1);border-radius:20px;padding:7px 15px;font-size:13px;color:var(--t2);font-weight:500;transition:all .2s" onmouseenter="this.style.borderColor='var(--blue)';this.style.color='var(--blue)'" onmouseleave="this.style.borderColor='var(--b1)';this.style.color='var(--t2)'"><i class="ti ti-world" style="font-size:14px;color:var(--blue)"></i>Website — Team DAV</div>
+      <div style="display:inline-flex;align-items:center;gap:6px;background:var(--card);border:.5px solid var(--b1);border-radius:20px;padding:7px 15px;font-size:13px;color:var(--t2);font-weight:500;transition:all .2s" onmouseenter="this.style.borderColor='var(--amber)';this.style.color='var(--amber)'" onmouseleave="this.style.borderColor='var(--b1)';this.style.color='var(--t2)'"><i class="ti ti-bulb" style="font-size:14px;color:var(--amber)"></i>Vision — Dhikshan A V</div>
+      <div style="display:inline-flex;align-items:center;gap:6px;background:var(--card);border:.5px solid var(--b1);border-radius:20px;padding:7px 15px;font-size:13px;color:var(--t2);font-weight:500"><i class="ti ti-rocket" style="font-size:14px;color:var(--violet)"></i>DAV Productions 🚀</div>
+      <div style="display:inline-flex;align-items:center;gap:6px;background:var(--card);border:.5px solid var(--b1);border-radius:20px;padding:7px 15px;font-size:13px;color:var(--t2);font-weight:500"><i class="ti ti-heart" style="font-size:14px;color:var(--red)"></i>Made in India 🇮🇳</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ftin">
+    <div class="ftg">
+      <div>
+        <div class="ftlogo">
+          <div class="lm"><i class="ti ti-chart-arrows-vertical"></i></div>
+          <span class="ln">PAISYNEX</span>
+        </div>
+        <div class="ftdesc">India's student-first smart expense tracker. Track every paisa, save every rupee. <span style="color:var(--g)">Launching soon on Play Store.</span></div>
+        <div class="ftmade"><i class="ti ti-map-pin" style="font-size:13px;color:var(--t3)"></i>Made with ❤️ in India 🇮🇳</div>
+        <div class="ftf">
+          <div class="ftfav">DAV</div>
+          <div><div class="ftfn">Dhikshan A V</div><div class="ftfi">Founder & Creator · DAV Productions</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="fttl">PRODUCT</div>
+        <ul class="ftlinks"><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#student">Student mode</a></li><li><a href="#how">How it works</a></li></ul>
+      </div>
+      <div>
+        <div class="fttl">COMPANY</div>
+        <ul class="ftlinks"><li><a href="#about">About us</a></li><li><a href="#">Blog</a></li><li><a href="#">Contact</a></li><li><a href="#">Press kit</a></li></ul>
+      </div>
+      <div>
+        <div class="fttl">LEGAL</div>
+        <ul class="ftlinks"><li><a href="#">Privacy policy</a></li><li><a href="#">Terms of service</a></li><li><a href="#">Data deletion</a></li></ul>
+      </div>
+    </div>
+    <div class="ftbot">
+      <div class="ftcopy">© 2025 Paisynex · <span>DAV Productions</span> · Founder: Dhikshan A V · All rights reserved.</div>
+      <div class="ftsoc">
+        <a class="soc" href="#"><i class="ti ti-brand-twitter"></i></a>
+        <a class="soc" href="#"><i class="ti ti-brand-instagram"></i></a>
+        <a class="soc" href="#"><i class="ti ti-brand-linkedin"></i></a>
+        <a class="soc" href="#"><i class="ti ti-brand-youtube"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Cursor
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+function animR(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(animR)}
+animR();
+document.querySelectorAll('button,a,.perk,.tcard,.pc,.fi,.frow,.how-s,.adv-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='18px';cur.style.height='18px';curR.style.width='52px';curR.style.height='52px'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='9px';cur.style.height='9px';curR.style.width='36px';curR.style.height='36px'});
+});
+
+// Nav scroll
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('sc',scrollY>50));
+
+// Reveal
+const obs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vi')}),{threshold:.08,rootMargin:'0px 0px -20px 0px'});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+// FAQ
+function faq(el){
+  const item=el.parentElement,o=item.classList.contains('open');
+  document.querySelectorAll('.fi').forEach(f=>f.classList.remove('open'));
+  if(!o)item.classList.add('open');
+}
+
+// Waitlist
+let wlc=2847;
+function joinWL(){
+  const e=document.getElementById('wlemail').value.trim();
+  if(!e||!e.includes('@')){document.getElementById('wlemail').style.borderColor='var(--red)';setTimeout(()=>document.getElementById('wlemail').style.borderColor='',2000);return;}
+  document.getElementById('wlform').style.display='none';
+  document.getElementById('wlok').style.display='block';
+  wlc++;document.getElementById('wlcount').textContent=wlc.toLocaleString('en-IN');
+}
+
+// Heatmap
+const hm=document.getElementById('hmini');
+if(hm){const l=['var(--b1)','#003228','#005240','#008A60','var(--g)'];for(let i=0;i<35;i++){const d=document.createElement('div');d.style.cssText=`aspect-ratio:1;border-radius:3px;background:${l[Math.floor(Math.random()*5)]}`;hm.appendChild(d)}}
+
+// Smooth links
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'})}}));
+</script>
+</body>
+</html>
